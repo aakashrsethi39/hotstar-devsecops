@@ -401,6 +401,8 @@ pipeline {
             }
         }
 
+    }
+
     post {
         always {
             archiveArtifacts \
