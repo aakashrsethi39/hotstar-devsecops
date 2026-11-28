@@ -1,0 +1,28 @@
+.csp-margin-top {
+    margin-top: 20px;
+}
+
+.csp-text-center {
+    text-align: center;
+}
+
+.csp-padding {
+    padding: 10px;
+}
+
+.csp-flex {
+    display: flex;
+}
+
+.csp-height-100 {
+    height: 100px;
+}
+
+.csp-height-70 {
+    height: 70px;
+}
+
+.csp-platform-image {
+    height: 100px;
+    width: 150px;
+}

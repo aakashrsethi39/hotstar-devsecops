@@ -34,7 +34,7 @@ function Platforms() {
    
 </div>
 <div className='plat'>
-    <img style={{height:"100px"}} src="https://static.vecteezy.com/system/resources/previews/019/550/675/original/star-wars-white-logo-free-download-free-vector.jpg" alt="" />
+    <img className="csp-height-100" src="https://static.vecteezy.com/system/resources/previews/019/550/675/original/star-wars-white-logo-free-download-free-vector.jpg" alt="" />
    <div className='vid'>
         <video   muted autoplay loop>
             <source type='video/mp4' src="https://img10.hotstar.com/video/upload/sources/r1/cms/animations/utwmfd_1587393376512" />
@@ -45,7 +45,7 @@ function Platforms() {
 </div>
 
 <div className='plat'>
-    <img style={{height:"70px"}} src="https://b606234.smushcdn.com/606234/wp-content/uploads/2020/01/National-Geographic-logo.jpg?lossy=1&strip=1&webp=1" alt="" />
+    <img className="csp-height-70" src="https://b606234.smushcdn.com/606234/wp-content/uploads/2020/01/National-Geographic-logo.jpg?lossy=1&strip=1&webp=1" alt="" />
    <div className='vid'>
         <video   autoplay loop muted preload>
             <source type='video/mp4' src="https://img10.hotstar.com/video/upload/sources/r1/cms/animations/ojerhm_1587393280208" />
@@ -56,7 +56,7 @@ function Platforms() {
 </div>
 
 <div className='plat'>
-    <img style={{height:"100px",width:"150px"}} src="https://www.iwmbuzz.com/wp-content/uploads/2019/08/everything-you-need-to-know-about-hotstar-specials-series-special-ops-1024x576.jpg" alt="" />
+    <img className="csp-platform-image" src="https://www.iwmbuzz.com/wp-content/uploads/2019/08/everything-you-need-to-know-about-hotstar-specials-series-special-ops-1024x576.jpg" alt="" />
    <div className='vid'>
         <video   autoplay loop muted preload>
             <source type='video/mp4' src="https://img10.hotstar.com/video/upload/sources/r1/cms/animations/qc9clm_1669284974594" />

@@ -112,9 +112,10 @@ pipeline {
                 sh '''
                     set -eu
 
-                    echo "Running Docker Scout vulnerability scan..."
-
                     REPORT="$WORKSPACE/scout-report.sarif.json"
+                    rm -f "$REPORT"
+
+                    echo "Running Docker Scout vulnerability scan..."
 
                     docker scout cves \
                         --only-severity high,critical \
@@ -122,23 +123,42 @@ pipeline {
                         --output "$REPORT" \
                         "${ECR_REPOSITORY}:${IMAGE_TAG}"
 
-                    echo "Checking Docker Scout security gate..."
+                    test -s "$REPORT"
+
+                    echo "Validating Docker Scout report..."
 
                     jq -e '
-                      [
-                        .runs[].results[]?
-                        | select(.level == "error")
-                        | .ruleId
-                        | select(. != "CVE-2026-107496")
-                        | select(. != "CVE-2026-88823")
-                        | select(. != "CVE-2026-95692")
-                        | select(. != "CVE-2026-95691")
-                        | select(. != "CVE-2026-107891")
-                      ] | length == 0
+                        .version == "2.1.0" and
+                        (.runs | type == "array" and length > 0) and
+                        all(.runs[];
+                            .tool.driver.name == "docker scout" and
+                            (.results | type == "array") and
+                            all(.results[];
+                                (.ruleId | type == "string" and length > 0)
+                            )
+                        )
                     ' "$REPORT"
 
-                    echo "Docker Scout gate passed (approved CVEs excepted)."
-                '''
+                    echo "Checking unapproved vulnerabilities..."
+
+                    UNAPPROVED=$(jq '
+                        [
+                            .runs[].results[]
+                            | .ruleId
+                            | select(. != "CVE-2026-107496")
+                            | select(. != "CVE-2026-88823")
+                            | select(. != "CVE-2026-95692")
+                            | select(. != "CVE-2026-95691")
+                            | select(. != "CVE-2026-107891")
+                        ] | unique
+                    ' "$REPORT")
+
+                    echo "$UNAPPROVED"
+
+                    echo "$UNAPPROVED" | jq -e 'length == 0'
+
+                    echo "Docker Scout security gate passed."
+               '''
             }
         }
 
@@ -316,8 +336,15 @@ pipeline {
         stage('OWASP ZAP DAST') {
             steps {
                 sh '''
+                    set -eu
+
+                    REPORT="$WORKSPACE/zap-report.json"
+                    rm -f "$REPORT"
+
                     ALB_URL=$(kubectl -n hotstar get ingress hotstar-ingress \
                         -o jsonpath='{.status.loadBalancer.ingress[0].hostname}')
+
+                    test -n "$ALB_URL"
 
                     echo "Scanning: http://${ALB_URL}"
 
@@ -325,25 +352,42 @@ pipeline {
                         -cmd \
                         -port 8090 \
                         -quickurl "http://${ALB_URL}" \
-                        -quickout "$WORKSPACE/zap-report.json" \
+                        -quickout "$REPORT" \
                         -quickprogress
 
-                    echo "ZAP scan completed."
+                    test -s "$REPORT"
+
+                    echo "Validating ZAP report..."
+
+                    jq -e --arg target "http://${ALB_URL}" '
+                        (.site | type == "array" and length > 0) and
+                        any(.site[]; .["@name"] == $target) and
+                        all(.site[];
+                            (.alerts | type == "array") and
+                            all(.alerts[];
+                                (.riskcode | tostring |
+                                    IN("0", "1", "2", "3"))
+                            )
+                        )
+                    ' "$REPORT"
 
                     echo "ZAP findings:"
+
                     jq '
-                        [.site[]?.alerts[]? | .riskcode]
-                        | group_by(.)
-                        | map({
-                            riskcode: .[0],
-                            count: length
-                        })
-                    ' "$WORKSPACE/zap-report.json"
+                       [.site[].alerts[] | (.riskcode | tostring)]
+                       | group_by(.)
+                       | map({
+                           riskcode: .[0],
+                           count: length
+                       })
+                    ' "$REPORT"
 
                     HIGH_COUNT=$(jq '
-                        [.site[]?.alerts[]? | select(.riskcode == "3")]
-                        | length
-                    ' "$WORKSPACE/zap-report.json")
+                        [
+                            .site[].alerts[]
+                            | select((.riskcode | tostring) == "3")
+                        ] | length
+                    ' "$REPORT")
 
                     echo "High-risk findings: ${HIGH_COUNT}"
 
@@ -353,10 +397,9 @@ pipeline {
                     fi
 
                     echo "ZAP security gate passed."
-                '''
+               '''
             }
         }
-    }
 
     post {
         always {

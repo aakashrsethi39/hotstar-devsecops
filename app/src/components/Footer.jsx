@@ -9,7 +9,7 @@ function Footer() {
                 <h3>Company</h3>
                 <a href=""><h4>About us</h4></a>
                 <a href=""><h4>Careers</h4></a>
-                <p style={{marginTop:"20px"}}>&copy;2023 STAR . All rights reserved</p>
+                <p className="csp-margin-top">&copy;2023 STAR . All rights reserved</p>
                 <a href=''><p>Terms of Use &nbsp; Privacy  Policy &nbsp; FAQ </p></a>
             </div>
 
@@ -27,7 +27,7 @@ function Footer() {
             </div>
 
             <div>
-                <h3 style={{textAlign:"center"}}>Connect with Us</h3>
+                <h3 className="csp-text-center">Connect with Us</h3>
                 
                 <div className='ic'>
                     <i class="fa-brands fa-facebook"></i>

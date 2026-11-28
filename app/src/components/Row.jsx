@@ -32,14 +32,14 @@ useEffect(()=>{
                             <div className='back'>
             
                                     <img className='bacimg' src={`${base_url}/${item.backdrop_path}`} alt="" />
-                                    <div style={{padding: "10px"}}>
+                                    <div className="csp-padding">
                                         <div className='butt'>
                                             
                                               <button className='watchnow'>Watch now</button> <button className='plus'>+</button>                     
         
                                         </div>
                                         <h2>{item.original_title}</h2>
-                                        <div style={{display:"flex"}}>
+                                        <div className="csp-flex">
                                             <h3>{item.release_date.slice(0,4)}</h3>
                                             <h3> &nbsp;.&nbsp; </h3>
                                             <h3>Rating: {item.vote_average}</h3>

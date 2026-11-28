@@ -1,4 +1,5 @@
 import './App.css';
+import './csp-hardening.css';
 import Banner from './components/Banner';
 import Footer from './components/Footer';
 import Genre from './components/Genre';
@@ -43,7 +44,7 @@ function App() {
   
     </div>
     <div className='z'>
-      <p style={{ textAlign: 'center' }}>🚀 DevSecOps Release 26</p>
+      <p className="csp-text-center">🚀 DevSecOps Release 26</p>
       <Row title="Latest releases" fetchUrl={requests.fetchActionMovies} />
       <Row title="Free-Newly Added" fetchUrl={requests.fetchComedyMovies}/>
       <Row title="Disney Movies" fetchUrl={requests.fetchDocumentaries}/>
